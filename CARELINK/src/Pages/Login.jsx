@@ -1,97 +1,134 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import CareLinkSymbol from '../components/CareLinkSymbol';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    setLoading(true);
+    setSubmitting(true);
 
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       navigate('/dashboard');
     } catch (err) {
-      setError('Invalid email or password. Please try again.');
+      const code = err?.code || '';
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        setError('Invalid email or password. Please check your credentials and try again.');
+      } else if (code === 'auth/too-many-requests') {
+        setError('Too many failed attempts. Please wait a moment and try again.');
+      } else {
+        setError(err.message || 'Failed to sign in.');
+      }
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-purple-800 via-violet-700 to-indigo-900 flex flex-col items-center justify-center px-4 py-10">
-      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-fuchsia-500/25 blur-2xl" />
-      <div className="pointer-events-none absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full bg-purple-400/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 w-96 h-96 rotate-12 rounded-3xl bg-indigo-500/20" />
+    <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center px-4 py-10 bg-gradient-to-br from-purple-950 via-violet-900 to-indigo-950 text-slate-900">
+      {/* Soft, eye-pleasing ambient glow orbs */}
+      <div className="no-print pointer-events-none absolute -top-28 right-0 w-[34rem] h-[34rem] rounded-full bg-fuchsia-500/20 blur-3xl animate-float-slow" />
+      <div className="no-print pointer-events-none absolute top-1/2 -left-28 w-[28rem] h-[28rem] rounded-full bg-indigo-500/20 blur-3xl animate-float-slow" />
+      <div className="no-print pointer-events-none absolute -bottom-24 right-1/3 w-96 h-96 rounded-full bg-purple-400/15 blur-3xl" />
+      {/* Ambient glowing orbs */}
+      <div className="pointer-events-none absolute -top-24 right-10 w-[30rem] h-[30rem] rounded-full bg-fuchsia-500/25 blur-3xl animate-float-slow" />
+      <div className="pointer-events-none absolute bottom-0 -left-24 w-96 h-96 rounded-full bg-indigo-500/25 blur-3xl animate-float-slow" />
 
-      <div className="relative z-10 text-center mb-6">
-        <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
-          MedRemind!
-        </h1>
-        <p className="text-purple-100 text-sm font-semibold tracking-wide uppercase mt-1">
-          CareLink Health Hub
-        </p>
-      </div>
-
-      <div className="relative z-10 w-full max-w-sm bg-white rounded-md shadow-[0_20px_50px_rgba(0,0,0,0.35)] p-5 sm:p-6">
-        {error && (
-          <div className="mb-4 p-2.5 rounded bg-red-50 text-red-700 text-xs font-semibold text-center border border-red-200">
-            {error}
+      <div className="relative z-10 w-full max-w-md">
+        {/* Animated Logo Symbol on Top of MedRemind! */}
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="mb-3 scale-125">
+            <CareLinkSymbol />
           </div>
-        )}
+          <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.5)]">
+            MedRemind!
+          </h1>
+          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-fuchsia-200 mt-1.5 drop-shadow">
+            CareLink Health Hub
+          </p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="text-center">
-            <label className="block text-sm font-extrabold text-slate-800 mb-1.5">
-              Sign In
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter email"
-              className="w-full text-center font-bold text-slate-800 placeholder:font-semibold placeholder:text-slate-400 border-2 border-slate-300 rounded px-3 py-2.5 transition-all duration-150 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
-            />
-          </div>
+        {/* Floating Sign In Card */}
+        <div className="bg-white rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] p-7 sm:p-8 border border-white/70">
+          <h2 className="text-xl font-black text-center text-slate-900 mb-5">
+            Sign In
+          </h2>
 
-          <div>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              className="w-full text-center font-bold text-slate-800 placeholder:font-semibold placeholder:text-slate-400 border-2 border-slate-300 rounded px-3 py-2.5 transition-all duration-150 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
-            />
-          </div>
+          {error && (
+            <div className="mb-4 flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 p-3 text-xs font-bold text-red-700">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 px-4 rounded bg-neutral-800 hover:bg-blue-600 active:bg-blue-700 focus:bg-blue-600 text-white font-extrabold text-base tracking-wide shadow transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50"
-          >
-            {loading ? 'Logging in...' : 'Log In'}
-          </button>
-        </form>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter email"
+                className="w-full border-2 border-slate-300 rounded-lg px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-purple-700 transition-colors"
+              />
+            </div>
 
-        <p className="mt-4 text-center text-xs font-semibold text-slate-500">
-          Don&apos;t have an account?{' '}
-          <Link
-            to="/register"
-            className="text-purple-700 hover:text-blue-600 font-bold underline transition-colors"
-          >
-            Create one
-          </Link>
-        </p>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                className="w-full border-2 border-slate-300 rounded-lg px-4 py-3 pr-11 text-sm font-bold text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-purple-700 transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-purple-800 cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-3 rounded-lg bg-neutral-900 hover:bg-purple-800 disabled:opacity-60 text-white font-extrabold text-sm tracking-wide shadow-lg transition-all active:scale-[0.99] cursor-pointer"
+            >
+              {submitting ? 'Signing In...' : 'Log In'}
+            </button>
+          </form>
+
+          <p className="text-center text-xs font-semibold text-slate-700 mt-5">
+            Don&apos;t have an account?{' '}
+            <Link
+              to="/register"
+              className="font-extrabold text-purple-800 hover:text-fuchsia-700 underline"
+            >
+              Create one
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
