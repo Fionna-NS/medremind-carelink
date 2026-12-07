@@ -3,13 +3,13 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDoM6m32bYsPDwGzbrq9Jy32bxijKUW0_E",
-  authDomain: "medremindcarelink.firebaseapp.com",
-  projectId: "medremindcarelink",
-  storageBucket: "medremindcarelink.firebasestorage.app",
-  messagingSenderId: "656157531301",
-  appId: "1:656157531301:web:b60884f25bb40c0f5bc14c",
-  measurementId: "G-CQRDFTNMC2"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const app = initializeApp(firebaseConfig);
