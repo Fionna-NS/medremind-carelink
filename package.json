@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "firebase": "^13.4.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
