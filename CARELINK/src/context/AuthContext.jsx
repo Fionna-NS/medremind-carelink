@@ -19,17 +19,26 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  async function signup(email, password, fullName) {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    if (fullName) {
-      await updateProfile(userCredential.user, { displayName: fullName });
+  async function signup(email, password, fullName = '') {
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    const trimmedName = fullName.trim();
+
+    if (trimmedName) {
+      await updateProfile(credential.user, { displayName: trimmedName });
     }
-    await setDoc(doc(db, 'users', userCredential.user.uid), {
-      fullName: fullName || '',
-      email,
-      createdAt: new Date().toISOString(),
-    });
-    return userCredential;
+
+    await setDoc(
+      doc(db, 'users', credential.user.uid),
+      {
+        uid: credential.user.uid,
+        email: credential.user.email,
+        displayName: trimmedName || credential.user.displayName || '',
+        createdAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+
+    return credential;
   }
 
   function login(email, password) {
@@ -41,28 +50,24 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      (user) => {
-        setCurrentUser(user);
-        setLoading(false);
-      },
-      (error) => {
-        console.error('Firebase Auth error:', error);
-        setLoading(false);
-      }
-    );
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setLoading(false);
+    });
 
-    const timer = setTimeout(() => setLoading(false), 2000);
-
-    return () => {
-      unsubscribe();
-      clearTimeout(timer);
-    };
+    return () => unsubscribe();
   }, []);
 
+  const value = {
+    currentUser,
+    loading,
+    signup,
+    login,
+    logout,
+  };
+
   return (
-    <AuthContext.Provider value={{ currentUser, loading, signup, login, logout }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
