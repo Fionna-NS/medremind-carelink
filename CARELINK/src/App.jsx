@@ -6,6 +6,9 @@ import Register from './Pages/Register';
 import Dashboard from './Pages/Dashboard';
 import Vitals from './Pages/Vitals';
 import MedicalHistory from './Pages/MedicalHistory';
+import DoseCalendar from './Pages/DoseCalendar';
+import CareProfile from './Pages/CareProfile';
+import AccountProfile from './Pages/AccountProfile';
 
 export default function App() {
   return (
@@ -38,8 +41,11 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/dose-calendar" element={<ProtectedRoute><DoseCalendar/></ProtectedRoute>}/>
+          <Route path="/profile" element={<ProtectedRoute><CareProfile/></ProtectedRoute>} />
+          <Route path="/account-profile" element={<ProtectedRoute><AccountProfile /></ProtectedRoute>}/>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
+        </Routes>  
       </BrowserRouter>
     </AuthProvider>
   );
