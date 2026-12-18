@@ -18,6 +18,22 @@ function formatSavedDate(isoString) {
   return Number.isNaN(parsed.getTime()) ? isoString : parsed.toLocaleDateString();
 }
 
+
+function calculateAgeFromDob(dobStr) {
+  if (!dobStr) return '';
+  const [year, month, day] = dobStr.split('-').map(Number);
+  if (!year || !month || !day) return '';
+
+  const today = new Date();
+  let calculated = today.getFullYear() - year;
+  const hasHadBirthday =
+    today.getMonth() + 1 > month ||
+    (today.getMonth() + 1 === month && today.getDate() >= day);
+
+  if (!hasHadBirthday) calculated -= 1;
+  return calculated >= 0 ? String(calculated) : '';
+}
+
 export default function AccountProfile() {
   const { currentUser } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -32,6 +48,12 @@ export default function AccountProfile() {
   const [altPhone, setAltPhone] = useState('');
   const [guardianName, setGuardianName] = useState('');
   const [guardianContact, setGuardianContact] = useState('');
+
+function handleDobChange(e) {
+  const nextDob = e.target.value;
+  setDob(nextDob);
+  setAge(calculateAgeFromDob(nextDob));
+}
 
   const [profiles, setProfiles] = useState([]);
   const [savedNotice, setSavedNotice] = useState('');
@@ -175,29 +197,29 @@ export default function AccountProfile() {
                 />
               </div>
 
-              <div>
+             <div>
                 <label className="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">
-                  Age
+                  Age (Auto from DOB)
                 </label>
                 <input
                   type="number"
                   min="0"
                   max="130"
+                  readOnly
                   value={age}
-                  onChange={(e) => setAge(e.target.value)}
-                  placeholder="e.g., 22 or 16"
-                  className="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-emerald-700"
+                  placeholder="Select DOB"
+                  className="w-full border-2 border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none"
                 />
               </div>
 
-              <div>
+             <div>
                 <label className="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">
                   Date of Birth (DOB)
                 </label>
                 <input
                   type="date"
                   value={dob}
-                  onChange={(e) => setDob(e.target.value)}
+                  onChange={handleDobChange}
                   className="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-emerald-700"
                 />
               </div>
