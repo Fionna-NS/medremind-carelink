@@ -1,6 +1,6 @@
 # MedRemind! — CareLink Health
 
-A modern, family-centered health companion web application built to help patients, caregivers, and families track daily medications, vital signs, medical history, and emergency care details in one secure, real-time hub.
+A modern,  health companion web application built to help patients, caregivers, and families track daily medications, vital signs, medical history, and emergency care details in one secure, real-time hub.
 
 🔗 **Live Demo:** [https://medremind-carelink-hfgi.vercel.app/](https://medremind-carelink-hfgi.vercel.app/)
 
